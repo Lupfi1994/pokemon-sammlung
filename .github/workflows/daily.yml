@@ -1,0 +1,62 @@
+name: Preise aktualisieren und App veröffentlichen
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # täglich 03:30 UTC (Cardmarket aktualisiert nachts)
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: daten, path: daten }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Cardmarket-Preise laden, Archiv ergänzen
+        run: python scripts/daily.py daten
+      - name: Daten sichern (Branch "daten", nur ein Commit)
+        working-directory: daten
+        run: |
+          git config user.name "preis-bot"
+          git config user.email "preis-bot@users.noreply.github.com"
+          git checkout --orphan neu
+          git add -A
+          git commit -qm "Preise $(date -u +%F)"
+          git push -qf origin neu:daten
+      - name: Daten in die App übernehmen
+        run: |
+          mkdir -p public/data public/archive
+          cp daten/data/*.json public/data/
+          cp -r daten/archive/. public/archive/
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: App bauen
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

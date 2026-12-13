@@ -1,0 +1,9 @@
+node_modules
+dist
+public/archive
+public/data/prices.json
+public/data/sealed.json
+public/bestand_import.json
+.env.local
+supabase/.temp
+supabase/.branches

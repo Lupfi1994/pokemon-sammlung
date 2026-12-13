@@ -1,6 +1,7 @@
 // Kartenscan: Foto -> Claude erkennt Karte/Produkt -> strukturierte Angaben.
 // Nur für angemeldete Nutzer (JWT-Prüfung von Supabase). API-Key als Secret ANTHROPIC_API_KEY.
 import Anthropic from "npm:@anthropic-ai/sdk";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const client = new Anthropic();
 
@@ -53,6 +54,11 @@ const schema = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  // Nur angemeldete Nutzer – der öffentliche App-Schlüssel allein reicht nicht
+  const auth = req.headers.get("Authorization") ?? "";
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+  const { data: { user } } = await sb.auth.getUser(auth.replace(/^Bearer /, ""));
+  if (!user) return json({ error: "Nicht angemeldet" }, 401);
   try {
     const { image } = await req.json();
     if (typeof image !== "string" || image.length < 1000 || image.length > 8_000_000) return json({ error: "Ungültiges Bild" }, 400);

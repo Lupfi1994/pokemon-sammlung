@@ -55,7 +55,7 @@ export default function App() {
 function Login() {
   const [email, setEmail] = useState(localStorage.getItem('login-mail') ?? '')
   const [pw, setPw] = useState('')
-  const [create, setCreate] = useState(!localStorage.getItem('login-mail'))
+  const [create, setCreate] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const go = async () => {
@@ -73,7 +73,7 @@ function Login() {
           <input className="input" type="email" inputMode="email" autoComplete="username" placeholder="E-Mail" value={email} onChange={e => setEmail(e.target.value)} />
           <input className="input" type="password" autoComplete={create ? 'new-password' : 'current-password'} placeholder={create ? 'Passwort wählen (mind. 8 Zeichen)' : 'Passwort'} value={pw} onChange={e => setPw(e.target.value)} />
           <button className="btn primary" type="submit" disabled={busy || !email || pw.length < (create ? 8 : 1)}>{create ? 'Konto anlegen' : 'Anmelden'}</button>
-          <button className="btn" type="button" onClick={() => { setCreate(!create); setErr(null) }}>{create ? 'Ich habe schon ein Konto' : 'Neues Konto anlegen'}</button>
+          <button className="btn" type="button" onClick={() => { setCreate(!create); setErr(null) }}>{create ? 'Zur Anmeldung' : 'Neues Konto anlegen'}</button>
           {err && <div className="small down">{err}</div>}
         </form>
       </div>

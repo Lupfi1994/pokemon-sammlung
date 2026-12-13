@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { eur, pct, valueHistory, viewFromItem } from '../data'
 import { useAsync, useCatalog, useDexProgress, useGen1, usePortfolio } from '../hooks'
 import { go } from '../nav'
-import { saveSettings, useStore } from '../store'
+import { useStore } from '../store'
 import { Chart, Icon, Ring, Thumb } from '../ui'
 
 const RANGES = [['1M', 31], ['3M', 92], ['1J', 366], ['Alle', 99999]] as const
@@ -14,7 +14,7 @@ export default function Home() {
   const dex = useGen1()
   const prog = useDexProgress(dex, cat, items)
   const [range, setRange] = useState<number>(99999)
-  const hist = useAsync(() => valueHistory(pf.owned, settings.price_mode), [pf.owned, settings.price_mode, pf.stand])
+  const hist = useAsync(() => valueHistory(pf.owned, 'trend'), [pf.owned, 'trend', pf.stand])
 
   const pts = useMemo(() => {
     if (!hist) return []
@@ -42,10 +42,7 @@ export default function Home() {
       <div className="hero">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <span className="label">Gesamtwert</span>
-          <div className="seg">
-            <button className={settings.price_mode === 'low' ? 'on' : ''} onClick={() => saveSettings({ price_mode: 'low' })}>ab-Preis</button>
-            <button className={settings.price_mode === 'trend' ? 'on' : ''} onClick={() => saveSettings({ price_mode: 'trend' })}>Trend</button>
-          </div>
+          <span className="label">Cardmarket-Trend</span>
         </div>
         <div className="big num">{pf.prices ? eur(pf.value) : '…'}</div>
         {pf.cost > 0 && (
@@ -72,7 +69,7 @@ export default function Home() {
       </div>
 
       {top.length > 0 && <>
-        <h2 className="sec">Wertvollste Karten <small>{settings.price_mode === 'low' ? 'ab-Preis' : 'Trend'}</small></h2>
+        <h2 className="sec">Wertvollste Karten <small>Trend</small></h2>
         <div className="carousel">
           {top.map(i => (
             <button key={i.id} className="tile" onClick={() => go({ detail: viewFromItem(i) })}>

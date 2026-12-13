@@ -26,14 +26,14 @@ export function useImagePath(tcgId: string | null | undefined, cat: Cat | null) 
 
 /** Bestand (nicht verkauft) + Kennzahlen */
 export function usePortfolio() {
-  const { items, settings } = useStore()
+  const { items } = useStore()
   const pr = usePrices()
   return useMemo(() => {
     const owned = items.filter(i => !i.sold_date)
     let value = 0, cost = 0, costKnown = 0, valueOfCostKnown = 0
     const values = new Map<string, number | null>()
     for (const i of owned) {
-      const v = pr ? itemValue(i, pr.p[i.id_product ?? -1], settings.price_mode) : null
+      const v = pr ? itemValue(i, pr.p[i.id_product ?? -1], 'trend') : null
       values.set(i.id, v)
       if (v != null) value += v
       if (i.purchase_price != null) {
@@ -51,7 +51,7 @@ export function usePortfolio() {
       sealed: owned.filter(i => i.kind === 'sealed').reduce((s, i) => s + i.qty, 0),
       prices: pr,
     }
-  }, [items, settings.price_mode, pr])
+  }, [items, pr])
 }
 
 /** Welche Pokédex-Nummern sind im Bestand – als IR bzw. irgendeine Karte */

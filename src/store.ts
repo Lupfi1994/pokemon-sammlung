@@ -12,7 +12,7 @@ export interface State {
   error: string | null
 }
 
-const DEFAULT_SETTINGS: Settings = { monthly_budget: 150, price_mode: 'low' }
+const DEFAULT_SETTINGS: Settings = { monthly_budget: 150, price_mode: 'trend' }
 let state: State = { ready: false, user: null, items: [], collections: [], settings: DEFAULT_SETTINGS, error: null }
 const subs = new Set<() => void>()
 const set = (patch: Partial<State>) => { state = { ...state, ...patch }; subs.forEach(f => f()) }
